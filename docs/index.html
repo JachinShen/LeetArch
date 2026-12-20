@@ -235,8 +235,7 @@
     th.l, td.l { text-align: left; }
     td.model-cell {
       white-space: normal;
-      min-width: 185px;
-      max-width: 250px;
+      min-width: 240px;
     }
     tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
     tbody tr:hover td { background: var(--paper); }
@@ -260,13 +259,30 @@
       color: var(--muted);
     }
 
-    /* Pareto Chart */
-    .svg-pareto {
+    /* Visualizations */
+    .viz-subhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin: 1.8rem 0 0.6rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--rule);
+    }
+    .viz-subhead h3 {
+      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink);
+    }
+    .svg-pareto, .svg-tasks {
       width: 100%;
       height: auto;
       display: block;
     }
-    .svg-pareto circle { cursor: pointer; }
+    .svg-pareto circle, .svg-tasks rect { cursor: pointer; }
     .legend {
       display: flex;
       flex-wrap: wrap;
@@ -277,6 +293,7 @@
     }
     .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .sq { width: 9px; height: 9px; display: inline-block; }
     .swatch-line { width: 20px; border-top: 2px solid var(--red); display: inline-block; }
 
     /* Tasks */
@@ -431,15 +448,9 @@
           <table>
             <thead>
               <tr>
-                <th class="l" style="width:28px;">#</th>
+                <th class="l" style="width:40px;">#</th>
                 <th class="l" data-sort="name" data-i18n="th_model"></th>
                 <th data-sort="total_score" class="sorted" data-i18n="th_score"></th>
-                <th data-sort="P01" data-prob="P01">P01</th>
-                <th data-sort="P02" data-prob="P02">P02</th>
-                <th data-sort="P03" data-prob="P03">P03</th>
-                <th data-sort="P04" data-prob="P04">P04</th>
-                <th data-sort="P05" data-prob="P05">P05</th>
-                <th data-sort="P06" data-prob="P06">P06</th>
                 <th data-sort="max_params_used" data-i18n="th_params"></th>
                 <th data-sort="total_cpu_sec" data-i18n="th_cpu"></th>
                 <th data-i18n="th_status"></th>
@@ -472,6 +483,12 @@
           <span><i class="dot" style="background:var(--dom);"></i><span data-i18n="lg_dom"></span></span>
         </div>
         <p class="note" id="la-pareto-note"></p>
+
+        <div class="viz-subhead">
+          <h3 data-i18n="viz_tasks_title"></h3>
+        </div>
+        <svg id="svg-tasks" class="svg-tasks"></svg>
+        <div class="legend" id="la-tasks-legend"></div>
       </div>
     </section>
 
@@ -487,10 +504,10 @@
           <table class="tasks">
             <thead>
               <tr>
-                <th style="width:52px;">ID</th>
-                <th style="width:165px;" data-i18n="tk_name"></th>
+                <th style="width:48px;">ID</th>
+                <th style="width:145px;" data-i18n="tk_name"></th>
                 <th data-i18n="tk_desc"></th>
-                <th style="width:220px;" data-i18n="tk_slice"></th>
+                <th style="width:310px;" data-i18n="tk_ex"></th>
               </tr>
             </thead>
             <tbody id="la-tasks-tbody"></tbody>
@@ -571,7 +588,8 @@
         p1: "LeetArch 是在 CPU 上评测 100 万参数以内神经网络架构的基准。模型直接输入输出原始字节（不使用外部分词器），完成 P01–P06 六道确定性任务。",
         p2: "官方成绩统一运行在 GitHub Actions <code>ubuntu-24.04</code>（4 vCPU, 16 GB RAM）：单题训练上限 600s CPU（4 线程，约 2.5 分钟墙钟）、推理上限 120s CPU、权重 ≤ 4 MiB、内存 ≤ 2 GiB。总分为六题等权均分（0–100），同分依次按最大参数量、CPU 总耗时升序排位。",
         sec_lb: "排行榜",
-        sec_pareto: "帕累托前沿",
+        sec_pareto: "可视化分析",
+        viz_tasks_title: "分题得分对比 (P01–P06)",
         sec_tasks: "题库规格",
         tasks_meta: "确定性 Verifier · 训测零重叠",
         sec_join: "如何参与",
@@ -580,10 +598,7 @@
         btn_copy: "复制",
         btn_copied: "已复制",
         link_contrib: "完整提交规范 (CONTRIBUTING.md)",
-        agent_prompt: `帮我参加 LeetArch（https://github.com/JachinShen/LeetArch）打榜：
-1. Clone 仓库并阅读 README.md、CONTRIBUTING.md 和 AGENT.md；
-2. 在 submissions/<my-arch>/ 下设计并实现一个新的 <= 1,000,000 参数（<= 4 MiB）CPU 神经网络架构（solution.py + meta.json），不修改评测框架目录；
-3. 先用 leetarch.py dev --fast 针对薄弱题迭代，确保通过 leetarch.py audit 与 submit，然后帮我整理好 PR 提交到官方仓库。`,
+        agent_prompt: "阅读 https://raw.githubusercontent.com/JachinShen/LeetArch/main/AGENT.md 并帮我参加 LeetArch 打榜。",
         xp: "X / 最大参数量",
         xc: "X / CPU 总耗时",
         lg_line: "帕累托前沿",
@@ -594,7 +609,7 @@
         th_params: "参数量",
         th_cpu: "CPU",
         th_status: "状态",
-        tbl_note: "AC 表示全部六题在限制内完成，TLE 表示个别题目超时记 0 分（其余有效题目照常计入总分）。官方名次（#）不随点击排序改变；悬停或点击 P01–P06 查看题名。",
+        tbl_note: "AC 表示全部六题在限制内完成，TLE 表示个别题目超时记 0 分（其余有效题目照常计入总分）。官方名次（#）不随排序改变，分题详情见下方可视化。",
         mode_std: "Standard · 600s/题",
         mode_fast: "Fast · 60s/题",
         models_suffix: " 个模型",
@@ -611,14 +626,14 @@
         empty: "暂无成绩记录。",
         tk_name: "名称",
         tk_desc: "考察内容",
-        tk_slice: "关键难点切片",
+        tk_ex: "例题（输入 → 输出）",
         tasks: [
-          ["P01", "Carry-Addition", "大端序不等长自然数加法、连续进位与多行历史干扰。", "零样本 4 位数外推（训 1–3 位）"],
-          ["P02", "Precedence-Math", "四则混合优先级、双层括号、分数约分与一步一元一次方程。", "括号翻转双对校验（DualExact）"],
-          ["P03", "Key-Value-Ledger", "多行动态账本写入、同键多次覆写与备注干扰查账。", "2.5× 长账本外推 + 多次覆写擦除"],
-          ["P04", "Schema-JSON", "中英双语口语指令转严格 2 空格多行缩进 JSON（含条件禁填字段）。", "75% 含噪流 + 在线 RLVR + DualExact"],
-          ["P05", "Closed-Loop-Tool", "两轮交互：查库存 → 注入沙箱观测 OBS → 计算差额补货或确认。", "反事实双观测配对（DualExact）"],
-          ["P06", "Fast-Rule-Distill", "按顶部临时规章零样本路由，并在删掉规章后内化保持。", "规则翻转 + 未见 API + 百步无标签自蒸馏"]
+          ["P01", "Carry-Addition", "不等长自然数进位加法、多行干扰流与零样本 4 位数外推。", "697+305= → 1002"],
+          ["P02", "Precedence-Math", "四则优先级、嵌套括号双对校验、分数约分与一步方程。", "(14+6)*3= → 60"],
+          ["P03", "Key-Value-Ledger", "多行动态账本、多次同键覆写擦除与 2.5× 长账本外推。", "a3=50; a3=85; 查询 a3 => → 85"],
+          ["P04", "Schema-JSON", "中英双语指令转严格 2 空格多行 JSON（含噪流 + 在线 RLVR）。", "节点 s2:8080 灰度 10 → 2 空格多行 JSON"],
+          ["P05", "Closed-Loop-Tool", "两轮交互查库与反事实观测分支（差额补货 / 确认）。", "订 15 件 → OBS avail=9 → restock qty=6"],
+          ["P06", "Fast-Rule-Distill", "按临时规章零样本路由，以及删掉规章后的百步无标签自蒸馏。", "CFG th=50 hi=jade; val=63 → {\"fn\":...,\"tgt\":\"jade\"}"]
         ],
         upd: "UPDATED "
       },
@@ -631,7 +646,8 @@
         p1: "LeetArch benchmarks neural network architectures under 1M parameters on CPUs. Models operate directly on raw bytes (no external tokenizer) across six deterministic tasks (P01–P06).",
         p2: "All official runs execute on GitHub Actions <code>ubuntu-24.04</code> (4 vCPU, 16 GB RAM): 600s CPU training limit per task (4 threads, ~2.5 min wall), 120s CPU inference limit, ≤ 4 MiB weights, ≤ 2 GiB RAM. Total score is the equal-weight mean (0–100); ties break by lower max params, then lower total CPU time.",
         sec_lb: "Leaderboard",
-        sec_pareto: "Pareto Frontier",
+        sec_pareto: "Visualizations",
+        viz_tasks_title: "Per-Task Breakdown (P01–P06)",
         sec_tasks: "Tasks",
         tasks_meta: "Deterministic verifiers · Zero overlap",
         sec_join: "Participate",
@@ -640,10 +656,7 @@
         btn_copy: "Copy",
         btn_copied: "Copied",
         link_contrib: "Submission guide (CONTRIBUTING.md)",
-        agent_prompt: `Help me compete on LeetArch (https://github.com/JachinShen/LeetArch):
-1. Clone the repo and read README.md, CONTRIBUTING.md, and AGENT.md.
-2. Design and implement a new <= 1,000,000 parameter (<= 4 MiB) CPU neural architecture under submissions/<my-arch>/ (solution.py + meta.json) without touching protected judge files.
-3. Iterate with leetarch.py dev --fast, verify with leetarch.py audit and submit, then prepare a Pull Request to the repository.`,
+        agent_prompt: "Read https://raw.githubusercontent.com/JachinShen/LeetArch/main/AGENT.md and help me compete on LeetArch.",
         xp: "X / Max Params",
         xc: "X / Total CPU",
         lg_line: "Pareto frontier",
@@ -654,7 +667,7 @@
         th_params: "Params",
         th_cpu: "CPU",
         th_status: "Status",
-        tbl_note: "AC means all 6 tasks finished within limits; TLE means individual timed-out tasks scored 0 while valid tasks still count. Official rank (#) stays fixed when sorting by other columns. Hover or click P01–P06 for task names.",
+        tbl_note: "AC means all 6 tasks finished within limits; TLE means individual timed-out tasks scored 0 while valid tasks still count. Official rank (#) stays fixed; see charts below for per-task scores.",
         mode_std: "Standard · 600s/task",
         mode_fast: "Fast · 60s/task",
         models_suffix: " models",
@@ -671,14 +684,14 @@
         empty: "No entries yet.",
         tk_name: "Task",
         tk_desc: "What it tests",
-        tk_slice: "Key OOD / anti-shortcut slices",
+        tk_ex: "Example (Input → Output)",
         tasks: [
-          ["P01", "Carry-Addition", "Big-endian unequal-length addition, carry chains, multiline distractor history.", "Zero-shot 4-digit OOD (trained on 1–3 digits)"],
-          ["P02", "Precedence-Math", "Operator precedence, nested parens, fraction reduction, 1-step linear equations.", "Parenthesis-flip DualExact pairs"],
-          ["P03", "Key-Value-Ledger", "Multi-line ledger updates, repeated key overwrites, distractor notes.", "2.5× longer ledger OOD + overwrite erasure"],
-          ["P04", "Schema-JSON", "Bilingual natural instructions to strict 2-space multiline JSON with conditional forbidden keys.", "75% noisy stream + online RLVR + DualExact"],
-          ["P05", "Closed-Loop-Tool", "Two-turn loop: stock query → sandbox OBS → restock diff or confirm.", "Counterfactual dual-observation DualExact"],
-          ["P06", "Fast-Rule-Distill", "Zero-shot temporary rule routing + bare-prompt retention after self-distillation.", "RuleFlip + unseen API + 100-step self-distill"]
+          ["P01", "Carry-Addition", "Unequal-length carry chains, multiline history, zero-shot 4-digit OOD.", "697+305= → 1002"],
+          ["P02", "Precedence-Math", "Operator precedence, nested parens DualExact, fractions & 1-step eq.", "(14+6)*3= → 60"],
+          ["P03", "Key-Value-Ledger", "Multi-line ledger, repeated key overwrites, 2.5× longer ledger OOD.", "a3=50; a3=85; query a3 => → 85"],
+          ["P04", "Schema-JSON", "Bilingual instructions to strict 2-space multiline JSON (noisy + RLVR).", "node s2:8080 canary 10 → 2-space JSON"],
+          ["P05", "Closed-Loop-Tool", "Two-turn query → sandbox OBS → restock diff / confirm DualExact.", "order 15 → OBS avail=9 → restock qty=6"],
+          ["P06", "Fast-Rule-Distill", "Zero-shot rule routing + bare-prompt 100-step unlabeled distillation.", "CFG th=50 hi=jade; val=63 → {\"fn\":...,\"tgt\":\"jade\"}"]
         ],
         upd: "UPDATED "
       }
@@ -713,7 +726,7 @@
     function hideTip() { if (!tipPinned) tip.style.display = "none"; }
 
     document.addEventListener("click", ev => {
-      if (!ev.target.closest("circle[data-tip]") && !ev.target.closest("th[data-prob]")) {
+      if (!ev.target.closest("circle[data-tip]") && !ev.target.closest("rect[data-tip]")) {
         tipPinned = false;
         tip.style.display = "none";
       }
@@ -799,7 +812,7 @@
 
       const tbody = document.getElementById("la-tbody");
       if (!wrapped.length) {
-        tbody.innerHTML = `<tr><td colspan="12" class="l" style="color:var(--muted);">${t("empty")}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="l" style="color:var(--muted);">${t("empty")}</td></tr>`;
         return;
       }
 
@@ -809,7 +822,6 @@
           : `<span class="m-name">${e.name || "—"}</span>`;
         const cat = e.category === "baseline" ? t("cat_baseline") : t("cat_community");
         const sub = [e.author || "—", cat, e.architecture || ""].filter(Boolean).join(" · ");
-        const cells = PROBLEMS.map(p => `<td class="mono">${fmtScore(e.problem_scores && e.problem_scores[p])}</td>`).join("");
         const st = e.status || "—";
         const stCls = st === "AC" ? "st-ok" : "st-warn";
         const rkCls = rank === 1 ? "l mono rank-top" : "l mono";
@@ -817,7 +829,6 @@
           <td class="${rkCls}">${rank !== null ? String(rank).padStart(2, "0") : "—"}</td>
           <td class="l model-cell">${nm}<span class="m-sub">${sub}</span></td>
           <td class="mono"><strong>${fmtScore(e.total_score)}</strong></td>
-          ${cells}
           <td class="mono">${fmt(e.max_params_used)}</td>
           <td class="mono">${fmtCpu(e.total_cpu_sec)}</td>
           <td class="mono"><span class="${stCls}">${st}</span></td>
@@ -990,6 +1001,85 @@
       });
     }
 
+    function renderTaskChart() {
+      const svg = document.getElementById("svg-tasks");
+      const legendEl = document.getElementById("la-tasks-legend");
+      const models = getActiveEntries()
+        .filter(({ entry: e }) => e.status !== "PLE" && e.status !== "CLE")
+        .sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9))
+        .slice(0, 6);
+
+      if (!models.length) {
+        svg.innerHTML = "";
+        legendEl.innerHTML = "";
+        return;
+      }
+
+      const swissSeries = ["#e10600", "#111111", "#666666", "#aaaaaa", "#333333", "#cccccc"];
+      const cw = svg.parentElement.clientWidth || 820;
+      const isNarrow = cw < 500;
+      const W = isNarrow ? 340 : 820;
+      const H = isNarrow ? 210 : 230;
+      const padL = 44, padR = 16, padT = 16, padB = 34;
+      const pW = W - padL - padR, pH = H - padT - padB;
+
+      const allScores = models.flatMap(({ entry: e }) =>
+        PROBLEMS.map(p => Number((e.problem_scores && e.problem_scores[p]) || 0))
+      );
+      const rawMax = Math.max(10, ...allScores) * 1.15;
+      const yStep = rawMax <= 20 ? 5 : rawMax <= 60 ? 20 : 25;
+      const maxY = Math.min(100, Math.ceil(rawMax / yStep) * yStep);
+
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      let out = "";
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (pH * g) / 4;
+        const yv = (maxY * (4 - g)) / 4;
+        out += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e6e6e6"/>`;
+        out += `<text x="${padL - 8}" y="${gy + 3.5}" text-anchor="end" font-size="10.5" fill="#666" font-family="monospace">${Number.isInteger(yv) ? yv : yv.toFixed(1)}</text>`;
+      }
+      out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + pH}" stroke="#000" stroke-width="1.5"/>`;
+      out += `<line x1="${padL}" y1="${padT + pH}" x2="${W - padR}" y2="${padT + pH}" stroke="#000" stroke-width="1.5"/>`;
+
+      const grpW = pW / PROBLEMS.length;
+      const n = models.length;
+      const innerW = grpW * 0.72;
+      const barW = Math.max(4, innerW / n);
+
+      PROBLEMS.forEach((pid, pi) => {
+        const gx = padL + pi * grpW;
+        const startX = gx + (grpW - innerW) / 2;
+        models.forEach(({ entry: e, rank }, mi) => {
+          const v = Number((e.problem_scores && e.problem_scores[pid]) || 0);
+          const bh = v > 0 ? Math.max(2, (v / maxY) * pH) : 1.5;
+          const bx = startX + mi * barW;
+          const by = padT + pH - bh;
+          const col = swissSeries[mi % swissSeries.length];
+          const ht = `${PROB_DESC[lang][pid]}\n${e.name} (#${rank}): ${fmtScore(v)} / 100`;
+          out += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${Math.max(2, barW - 2).toFixed(1)}" height="${bh.toFixed(1)}" fill="${col}" fill-opacity="${v > 0 ? 1 : 0.25}" data-tip="${ht.replace(/"/g, '&quot;')}"/>`;
+          if (!isNarrow && v >= 5) {
+            out += `<text x="${(bx + (barW - 2) / 2).toFixed(1)}" y="${(by - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-family="monospace" fill="#222">${v.toFixed(0)}</text>`;
+          }
+        });
+        out += `<text x="${(gx + grpW / 2).toFixed(1)}" y="${padT + pH + 18}" text-anchor="middle" font-size="11" font-weight="700" font-family="monospace" fill="#000">${pid}</text>`;
+      });
+
+      svg.innerHTML = out;
+      svg.querySelectorAll("rect[data-tip]").forEach(node => {
+        node.addEventListener("mousemove", ev => showTip(ev, node.getAttribute("data-tip")));
+        node.addEventListener("mouseleave", hideTip);
+        node.addEventListener("click", ev => {
+          ev.stopPropagation();
+          tipPinned = true;
+          showTip(ev, node.getAttribute("data-tip"));
+        });
+      });
+
+      legendEl.innerHTML = models.map(({ entry: e }, mi) =>
+        `<span><i class="sq" style="background:${swissSeries[mi % swissSeries.length]};"></i>${e.name}</span>`
+      ).join("");
+    }
+
     function renderAll() {
       document.querySelectorAll("[data-i18n]").forEach(el => {
         const k = el.getAttribute("data-i18n");
@@ -1000,12 +1090,12 @@
       document.getElementById("btn-zh").classList.toggle("active", lang === "zh");
       document.getElementById("btn-en").classList.toggle("active", lang === "en");
 
-      document.getElementById("la-tasks-tbody").innerHTML = I18N[lang].tasks.map(([id, name, desc, sl]) => `
+      document.getElementById("la-tasks-tbody").innerHTML = I18N[lang].tasks.map(([id, name, desc, ex]) => `
         <tr>
           <td class="mono"><strong>${id}</strong></td>
           <td><strong>${name}</strong></td>
           <td>${desc}</td>
-          <td style="color:var(--muted);">${sl}</td>
+          <td class="mono" style="font-size:0.75rem;color:var(--ink-2);">${ex}</td>
         </tr>
       `).join("");
 
@@ -1014,6 +1104,7 @@
       renderModes();
       renderTable();
       renderPareto();
+      renderTaskChart();
       document.getElementById("la-updated").textContent = updatedAt ? (t("upd") + fmtTime(updatedAt)) : "";
     }
 
@@ -1048,7 +1139,7 @@
       tipPinned = true;
       showTip(ev, PROB_DESC[lang][th.getAttribute("data-prob")]);
     }));
-    window.addEventListener("resize", renderPareto);
+    window.addEventListener("resize", () => { renderPareto(); renderTaskChart(); });
 
     renderAll();
     fetch(LOCAL_JSON, { cache: "no-store" })
