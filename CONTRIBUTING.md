@@ -41,7 +41,7 @@ Create a dedicated directory under `submissions/<your-submission-id>/` containin
 ## 3. Rules & Hard Limits (`judge_config.json`)
 
 - **Exported parameters**: `<= 1,000,000` total scalars and `<= 4,194,304` bytes (`4 MiB`), pure numeric/bool `np.ndarray` (`PLE` on violation).
-- **Blind Full-$S_{256}$ cipher & sandbox**: Never hardcode ASCII byte offsets, `\n` splitting, regex, `json`, `eval`, or `env.problem_id` branches. Official inference runs in a fresh stateless subprocess (`CLE` on violation).
+- **Learned models only**: Submissions must be genuine learned architectures that reconstruct all inference state solely from `export_weights()` / `load_weights()`. Do not hardcode task-specific parsers or `env.problem_id` branches.
 - **Standard compute budget** (GitHub Actions `ubuntu-24.04`, 4 vCPU, `OMP_NUM_THREADS=4`):
   - Training: `600s` CPU time per problem (~2.5 min wall time on 4 threads)
   - Inference: `<= 120s` CPU time per problem
@@ -55,10 +55,10 @@ Create a dedicated directory under `submissions/<your-submission-id>/` containin
 # Single-problem plaintext diagnostic (outputs logs/dev_P04_report.json)
 python3 leetarch.py dev --problem P04 --fast
 
-# Fast compliance & Full-S_256 cipher audit
+# Compliance pre-check
 python3 leetarch.py audit submissions/<your-submission-id>/solution.py
 
-# Full local blind evaluation (add --fast for 60s/problem smoke test)
+# Full local evaluation (add --fast for 60s/problem smoke test)
 python3 leetarch.py submit submissions/<your-submission-id>/solution.py
 ```
 
@@ -67,7 +67,7 @@ python3 leetarch.py submit submissions/<your-submission-id>/solution.py
 1. Push your branch and open a Pull Request targeting `main`.
 2. GitHub Actions automatically runs:
    - Protected-file integrity check + `pytest tests/test_leetarch_oj.py` + `audit`
-   - 6-way parallel `Standard` blind evaluation across `P01–P06` on standardized `ubuntu-24.04` (4 vCPU) runners (~3–4 min wall time)
+   - 6-way parallel `Standard` evaluation across `P01–P06` on standardized `ubuntu-24.04` (4 vCPU) runners (~3–4 min wall time)
    - Automated PR comment with your full signed `scorecard.json` breakdown
 3. Once merged, your CI-verified score is published to `leaderboard/leaderboard.json` and deployed to [https://jachinshen.github.io/LeetArch/](https://jachinshen.github.io/LeetArch/).
 

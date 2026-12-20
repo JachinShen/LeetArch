@@ -566,7 +566,7 @@
         nav_tasks: "题库",
         nav_join: "参与",
         sec_bg: "背景",
-        p1: "LeetArch 是在 CPU 上评测 100 万参数以内神经网络架构的基准。模型直接输入输出原始字节（不使用外部分词器），在隔离无状态推理进程与随机 256 字节双射置换盲测（Full-S₂₅₆）下完成 P01–P06 六道确定性任务。",
+        p1: "LeetArch 是在 CPU 上评测 100 万参数以内神经网络架构的基准。模型直接输入输出原始字节（不使用外部分词器），完成 P01–P06 六道确定性任务。",
         p2: "官方成绩统一运行在 GitHub Actions <code>ubuntu-24.04</code>（4 vCPU, 16 GB RAM）：单题训练上限 600s CPU（4 线程，约 2.5 分钟墙钟）、推理上限 120s CPU、权重 ≤ 4 MiB、内存 ≤ 2 GiB。总分为六题等权均分（0–100），同分依次按最大参数量、CPU 总耗时升序排位。",
         sec_lb: "排行榜",
         sec_pareto: "帕累托前沿",
@@ -580,8 +580,8 @@
         link_contrib: "完整提交规范 (CONTRIBUTING.md)",
         agent_prompt: `帮我参加 LeetArch（https://github.com/JachinShen/LeetArch）打榜：
 1. Clone 仓库并阅读 README.md、CONTRIBUTING.md 和 AGENT.md；
-2. 在 submissions/<my-arch>/ 下设计并实现一个新的 <= 1,000,000 参数（<= 4 MiB）CPU 神经网络架构（solution.py + meta.json），不修改判题核心目录；
-3. 先用 leetarch.py dev --fast 针对薄弱题迭代，确保通过 leetarch.py audit 与 blind submit，然后帮我整理好 PR 提交到官方仓库。`,
+2. 在 submissions/<my-arch>/ 下设计并实现一个新的 <= 1,000,000 参数（<= 4 MiB）CPU 神经网络架构（solution.py + meta.json），不修改评测框架目录；
+3. 先用 leetarch.py dev --fast 针对薄弱题迭代，确保通过 leetarch.py audit 与 submit，然后帮我整理好 PR 提交到官方仓库。`,
         xp: "X / 最大参数量",
         xc: "X / CPU 总耗时",
         lg_line: "帕累托前沿",
@@ -626,7 +626,7 @@
         nav_tasks: "Tasks",
         nav_join: "Submit",
         sec_bg: "Overview",
-        p1: "LeetArch benchmarks neural network architectures under 1M parameters on CPUs. Models operate directly on raw bytes (no external tokenizer) inside an isolated stateless process under a random 256-byte bijective cipher (Full-S₂₅₆) across six deterministic tasks (P01–P06).",
+        p1: "LeetArch benchmarks neural network architectures under 1M parameters on CPUs. Models operate directly on raw bytes (no external tokenizer) across six deterministic tasks (P01–P06).",
         p2: "All official runs execute on GitHub Actions <code>ubuntu-24.04</code> (4 vCPU, 16 GB RAM): 600s CPU training limit per task (4 threads, ~2.5 min wall), 120s CPU inference limit, ≤ 4 MiB weights, ≤ 2 GiB RAM. Total score is the equal-weight mean (0–100); ties break by lower max params, then lower total CPU time.",
         sec_lb: "Leaderboard",
         sec_pareto: "Pareto Frontier",
@@ -641,7 +641,7 @@
         agent_prompt: `Help me compete on LeetArch (https://github.com/JachinShen/LeetArch):
 1. Clone the repo and read README.md, CONTRIBUTING.md, and AGENT.md.
 2. Design and implement a new <= 1,000,000 parameter (<= 4 MiB) CPU neural architecture under submissions/<my-arch>/ (solution.py + meta.json) without touching protected judge files.
-3. Iterate with leetarch.py dev --fast, verify with leetarch.py audit and blind submit, then prepare a Pull Request to the repository.`,
+3. Iterate with leetarch.py dev --fast, verify with leetarch.py audit and submit, then prepare a Pull Request to the repository.`,
         xp: "X / Max Params",
         xc: "X / Total CPU",
         lg_line: "Pareto frontier",

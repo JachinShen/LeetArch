@@ -7,7 +7,7 @@
 
 ## Why LeetArch?
 
-Comparing sequence architectures usually requires expensive GPU clusters and massive corpora, where small perplexity changes rarely predict algorithmic generalization. LeetArch isolates architectural inductive bias under a single parameter cap (`<= 1,000,000` scalars, `<= 4 MiB` weights — small enough to stay resident in CPU L2/L3 cache), deterministic programmatic verifiers across six tasks (`P01–P06`), and a **Full-$S_{256}$ bijective byte-permutation blind cipher** that defeats rule-based scripts.
+Comparing sequence architectures usually requires expensive GPU clusters and massive corpora, where small perplexity changes rarely predict algorithmic generalization. LeetArch isolates architectural inductive bias under a single parameter cap (`<= 1,000,000` scalars, `<= 4 MiB` weights — small enough to stay resident in CPU L2/L3 cache) and deterministic programmatic verifiers across six raw-byte tasks (`P01–P06`).
 
 Official leaderboard rankings are **exclusively CI-verified** on standardized GitHub Actions `ubuntu-24.04` (4-vCPU, 16 GB RAM) runners using a 6-way parallel evaluation matrix so `Total CPU` time and the `600s CPU/problem` Standard budget (~2.5 min wall time per problem) are strictly apples-to-apples comparable.
 
@@ -29,10 +29,10 @@ pip install -r requirements-torch.txt
 # 1. Plaintext diagnostic on a single problem (writes logs/dev_P04_report.json)
 python3 leetarch.py dev --problem P04 --fast
 
-# 2. Compliance & anti-cheat audit (isolated subprocess + Full-S_256 cipher)
+# 2. Compliance pre-check
 python3 leetarch.py audit submissions/solution.py
 
-# 3. Full blind evaluation (Standard 300s/problem; add --fast for 45s/problem)
+# 3. Full evaluation (Standard 600s CPU/problem; add --fast for 60s CPU/problem)
 python3 leetarch.py submit submissions/solution.py
 ```
 
@@ -52,7 +52,6 @@ python3 leetarch.py submit submissions/solution.py
 | Limit | Standard Value | Status |
 | :--- | :--- | :---: |
 | Exported parameters | `<= 1,000,000` scalars (`<= 4 MiB`) | `PLE` |
-| Blind cipher / sandbox / dtype | Full-$S_{256}$ bijection, no `eval`/`re`/`json` in inference | `CLE` |
 | Training CPU time per problem | `600s` (`Standard`) / `60s` (`Fast`), 4 threads | `TLE` |
 | Inference CPU time per problem | `<= 120s` (4 threads, ~30s wall) | `TLE` |
 | Peak process RSS | `<= 2,048 MiB` | `MLE` |
