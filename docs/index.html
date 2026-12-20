@@ -448,12 +448,10 @@
           <table>
             <thead>
               <tr>
-                <th class="l" style="width:40px;">#</th>
+                <th class="l" style="width:44px;">#</th>
                 <th class="l" data-sort="name" data-i18n="th_model"></th>
                 <th data-sort="total_score" class="sorted" data-i18n="th_score"></th>
-                <th data-sort="max_params_used" data-i18n="th_params"></th>
-                <th data-sort="total_cpu_sec" data-i18n="th_cpu"></th>
-                <th data-i18n="th_status"></th>
+                <th style="width:72px;" data-i18n="th_status"></th>
               </tr>
             </thead>
             <tbody id="la-tbody"></tbody>
@@ -609,7 +607,7 @@
         th_params: "参数量",
         th_cpu: "CPU",
         th_status: "状态",
-        tbl_note: "AC 表示全部六题在限制内完成，TLE 表示个别题目超时记 0 分（其余有效题目照常计入总分）。官方名次（#）不随排序改变，分题详情见下方可视化。",
+        tbl_note: "AC 表示全部六题在限制内完成，TLE 表示个别题目超时记 0 分（其余有效题目照常计入总分）。参数量、CPU 耗时与 P01–P06 分题得分见下方可视化。",
         mode_std: "Standard · 600s/题",
         mode_fast: "Fast · 60s/题",
         models_suffix: " 个模型",
@@ -667,7 +665,7 @@
         th_params: "Params",
         th_cpu: "CPU",
         th_status: "Status",
-        tbl_note: "AC means all 6 tasks finished within limits; TLE means individual timed-out tasks scored 0 while valid tasks still count. Official rank (#) stays fixed; see charts below for per-task scores.",
+        tbl_note: "AC means all 6 tasks finished within limits; TLE means individual timed-out tasks scored 0 while valid tasks still count. See charts below for params, CPU time, and P01–P06 scores.",
         mode_std: "Standard · 600s/task",
         mode_fast: "Fast · 60s/task",
         models_suffix: " models",
@@ -812,7 +810,7 @@
 
       const tbody = document.getElementById("la-tbody");
       if (!wrapped.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="l" style="color:var(--muted);">${t("empty")}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="l" style="color:var(--muted);">${t("empty")}</td></tr>`;
         return;
       }
 
@@ -829,8 +827,6 @@
           <td class="${rkCls}">${rank !== null ? String(rank).padStart(2, "0") : "—"}</td>
           <td class="l model-cell">${nm}<span class="m-sub">${sub}</span></td>
           <td class="mono"><strong>${fmtScore(e.total_score)}</strong></td>
-          <td class="mono">${fmt(e.max_params_used)}</td>
-          <td class="mono">${fmtCpu(e.total_cpu_sec)}</td>
           <td class="mono"><span class="${stCls}">${st}</span></td>
         </tr>`;
       }).join("");

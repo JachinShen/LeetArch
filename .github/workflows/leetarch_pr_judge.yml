@@ -1,4 +1,4 @@
-name: LeetArch PR Blind Judge (Standard 6-Way Matrix)
+name: LeetArch PR Judge (Standard 6-Way Matrix)
 
 on:
   pull_request:
@@ -43,7 +43,7 @@ jobs:
           CHANGED=$(git diff --name-only origin/main...HEAD)
           for file in $CHANGED; do
             case "$file" in
-              leetarch/*|problems/*|scripts/*|judge_config.json|.github/workflows/*|leaderboard/*|docs/*)
+              leetarch/*|problems/*|scripts/*|judge_config.json|.github/workflows/*|leaderboard/*|docs/*|.agents/*)
                 echo "::error::PR modifies protected judge/leaderboard file: $file"
                 exit 1
                 ;;
@@ -103,7 +103,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-torch.txt
 
-      - name: Blind Standard evaluation (${{ matrix.problem }})
+      - name: Standard evaluation (${{ matrix.problem }})
         run: |
           mkdir -p reports
           python3 leetarch.py submit "${{ needs.preflight.outputs.solution }}" \

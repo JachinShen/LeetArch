@@ -31,7 +31,7 @@ def build_markdown_comment(scorecard: dict, meta: dict | None = None) -> str:
     author = (meta or {}).get("author") or "community"
     arch = (meta or {}).get("architecture") or ""
     lines = [
-        f"## LeetArch Blind Judge Scorecard — `{name}`",
+        f"## LeetArch Scorecard — `{name}`",
         "",
         f"- **Author**: `{author}`" + (f" · **Architecture**: {arch}" if arch else ""),
         f"- **Mode**: `{scorecard['mode']}` · **Status**: **`{scorecard['status']}`**",
