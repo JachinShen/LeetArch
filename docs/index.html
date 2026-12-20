@@ -622,7 +622,7 @@
         specs: [
           ["参数与权重红线", "≤ 1,000,000", "标量总数上限，权重 ≤ 4 MiB（PLE 拦截）"],
           ["统一官方硬件", "ubuntu-latest", "GitHub Actions 2-vCPU，6 题并行矩阵评测"],
-          ["Standard 预算", "300s / 题", "双线程训练 CPU 时限，推理 ≤ 30s，RSS ≤ 2 GiB"],
+          ["Standard 预算", "300s / 题", "双线程训练 CPU 时限，推理 ≤ 45s，RSS ≤ 2 GiB"],
           ["总分与同分规则", "0–100 等权", "总分降序 → 最大参数量升序 → CPU 总耗时升序"]
         ],
         sec_lb: "官方排行榜",
@@ -709,7 +709,7 @@ python3 leetarch.py submit submissions/<your-id>/solution.py`,
         specs: [
           ["Parameter & Size Cap", "≤ 1,000,000", "Total scalars, ≤ 4 MiB weights (PLE enforced)"],
           ["Standardized Hardware", "ubuntu-latest", "GitHub Actions 2-vCPU, 6-way parallel matrix"],
-          ["Standard Budget", "300s / task", "2-thread CPU train cap, infer ≤ 30s, RSS ≤ 2 GiB"],
+          ["Standard Budget", "300s / task", "2-thread CPU train cap, infer ≤ 45s, RSS ≤ 2 GiB"],
           ["Scoring & Tie-Break", "0–100 avg", "Score desc → Max Params asc → Total CPU asc"]
         ],
         sec_lb: "Official Leaderboard",

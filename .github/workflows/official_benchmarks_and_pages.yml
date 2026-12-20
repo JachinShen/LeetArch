@@ -122,7 +122,7 @@ jobs:
   # 3. Publish verified scores into leaderboard/leaderboard.json + docs/leaderboard.json
   update-leaderboard:
     needs: [run-baselines, run-single]
-    if: always() && (needs.run-baselines.result == 'success' || needs.run-single.result == 'success')
+    if: always() && (needs.run-baselines.result != 'skipped' || needs.run-single.result != 'skipped')
     runs-on: ubuntu-latest
 
     steps:
@@ -133,14 +133,14 @@ jobs:
           python-version: "3.11"
 
       - name: Download baseline reports
-        if: needs.run-baselines.result == 'success'
+        if: needs.run-baselines.result != 'skipped'
         uses: actions/download-artifact@v4
         with:
           pattern: base-*
           path: downloaded_baselines
 
       - name: Download single submission reports
-        if: needs.run-single.result == 'success'
+        if: needs.run-single.result != 'skipped'
         uses: actions/download-artifact@v4
         with:
           pattern: single-*

@@ -307,7 +307,8 @@ def cmd_submit(args: argparse.Namespace) -> int:
         p_out.parent.mkdir(parents=True, exist_ok=True)
         p_out.write_text(json.dumps(reports[problems[0]], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Problem report written to {p_out}")
-        return 0 if reports[problems[0]]["status"] == "AC" else 1
+        # Per-problem TLE/MLE scores 0.00 and is still aggregatable; only PLE/CLE/RE fails hard
+        return 0 if reports[problems[0]]["status"] in ("AC", "TLE", "MLE") else 1
 
     scorecard = sign_scorecard(
         problem_reports=reports,
