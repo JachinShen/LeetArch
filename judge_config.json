@@ -1,0 +1,27 @@
+{
+  "benchmark_name": "LeetArch",
+  "version": "1.0.0",
+  "max_params": 1000000,
+  "max_weight_bytes": 4194304,
+  "internal_vocab_align_hint": 264,
+  "scoring_mode": "weighted_average_100",
+  "problem_weights": {
+    "P01": 1.0,
+    "P02": 1.0,
+    "P03": 1.0,
+    "P04": 1.0,
+    "P05": 1.0,
+    "P06": 1.0
+  },
+  "quotas": {
+    "max_train_samples": 60000,
+    "max_verifier_calls": 15000,
+    "max_distill_bare_samples": 2400
+  },
+  "limits": {
+    "train_cpu_sec_fast": 45,
+    "train_cpu_sec_standard": 180,
+    "infer_cpu_sec": 20,
+    "max_rss_mb": 2048
+  }
+}

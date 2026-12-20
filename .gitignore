@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+logs/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.DS_Store
+scorecard.json

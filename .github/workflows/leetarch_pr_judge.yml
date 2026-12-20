@@ -1,0 +1,101 @@
+name: LeetArch PR Blind Judge
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "submissions/**"
+      - "leetarch/**"
+      - "problems/**"
+      - "judge_config.json"
+      - ".github/workflows/leetarch_pr_judge.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      solution:
+        description: "Solution path to evaluate"
+        required: false
+        default: "submissions/solution.py"
+      fast:
+        description: "Run fast mode"
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Guard judge core integrity on PRs
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED=$(git diff --name-only origin/main...HEAD)
+          echo "Changed files:"
+          echo "$CHANGED"
+          for file in $CHANGED; do
+            case "$file" in
+              leetarch/*|problems/*|judge_config.json|.github/workflows/*)
+                echo "::error::PR modifies protected judge file: $file"
+                exit 1
+                ;;
+            esac
+          done
+
+      - name: Run LeetArch OJ self-test suite
+        run: pytest tests/test_leetarch_oj.py -v
+
+      - name: Determine submission file
+        id: target
+        run: |
+          SOL="${{ github.event.inputs.solution }}"
+          if [ -z "$SOL" ]; then
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              CAND=$(git diff --name-only origin/main...HEAD | grep '^submissions/.*\.py$' | head -n 1 || true)
+              SOL="${CAND:-submissions/solution.py}"
+            else
+              SOL="submissions/solution.py"
+            fi
+          fi
+          echo "solution=$SOL" >> "$GITHUB_OUTPUT"
+          echo "Target solution: $SOL"
+
+      - name: Audit submission
+        run: python3 leetarch.py audit "${{ steps.target.outputs.solution }}"
+
+      - name: Run Full-S_256 blind submit
+        run: |
+          FAST_FLAG="--fast"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.fast }}" = "false" ]; then
+            FAST_FLAG=""
+          fi
+          python3 leetarch.py submit "${{ steps.target.outputs.solution }}" $FAST_FLAG --output scorecard.json
+          cat scorecard.json | python3 -c "import json,sys; d=json.load(sys.stdin); print(f'TOTAL={d[\"total_score\"]} STATUS={d[\"status\"]} PARAMS={d[\"max_params_used\"]} SHA256={d[\"sha256\"]}')"
+
+      - name: Upload signed scorecard artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: leetarch-scorecard
+          path: scorecard.json
+          if-no-files-found: warn
