@@ -16,7 +16,7 @@ Follow these non-negotiable preferences when maintaining `JachinShen/LeetArch`.
 - **Palette**: Pure `#ffffff` background, `#000000` ink, neutral grays (`#666`, `#d9d9d9`, `#f7f7f7`), and a single Swiss Red (`#e10600`) accent for Pareto frontier, active state, and `#1` rank.
 - **Tables vs. Charts**:
   - Never allow horizontal scrolling on desktop tables.
-  - Keep the **Leaderboard table minimal (`#`, `Model`, `Total Score`, `Status` only)**.
+  - Keep the **Leaderboard table minimal (`#`, `Model`, `Total Score` with inline Swiss horizontal bar only — no `Params`, `CPU`, or `Status` columns)**.
   - Move all secondary metrics (`Max Params`, `Total CPU`, `P01–P06` breakdown) into clean SVG visualizations (`03 / Visualizations`).
 - **Chart Hygiene**:
   - Fit X-axis bounds tightly to actual data with rounded ticks (do not force `minX = 0` when models cluster in a narrow band).
@@ -26,7 +26,7 @@ Follow these non-negotiable preferences when maintaining `JachinShen/LeetArch`.
 
 ## 2. Copywriting & Public Information Policy
 
-- **Tone**: Direct, factual, restrained. No marketing hype, no "pain-point" storytelling, no filler adjectives.
+- **Tone**: Direct, factual, restrained. Keep the background overview unified into a single concise paragraph. No marketing hype, no "pain-point" storytelling, no filler adjectives.
 - **Bilingual**: Keep `中文` and `EN` strictly in sync across `docs/index.html`.
 - **No whitepaper** on the public site or in the public repository (`leetarch_whitepaper.md` stays local and gitignored).
 - **Never expose anti-cheat internals** (cipher/permutation, sandbox hooks, perturbation checks, `CLE` mechanics) in `docs/index.html`, `README.md`, `CONTRIBUTING.md`, `AGENT.md`, or PR comment templates. Keep enforcement strictly inside `leetarch/`.
