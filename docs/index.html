@@ -622,7 +622,7 @@
         specs: [
           ["参数与权重红线", "≤ 1,000,000", "标量总数上限，权重 ≤ 4 MiB（PLE 拦截）"],
           ["统一官方硬件", "ubuntu-24.04", "GitHub Actions 4-vCPU (16 GB)，6 题并行矩阵评测"],
-          ["Standard 预算", "600s / 题", "4 线程训练 CPU 时限（约 2.5 分钟墙钟），推理 ≤ 60s"],
+          ["Standard 预算", "600s / 题", "4 线程训练 CPU 时限（约 2.5 分钟墙钟），推理 ≤ 120s CPU"],
           ["总分与同分规则", "0–100 等权", "总分降序 → 最大参数量升序 → CPU 总耗时升序"]
         ],
         sec_lb: "官方排行榜",
@@ -709,7 +709,7 @@ python3 leetarch.py submit submissions/<your-id>/solution.py`,
         specs: [
           ["Parameter & Size Cap", "≤ 1,000,000", "Total scalars, ≤ 4 MiB weights (PLE enforced)"],
           ["Standardized Hardware", "ubuntu-24.04", "GitHub Actions 4-vCPU (16 GB), 6-way parallel matrix"],
-          ["Standard Budget", "600s / task", "4-thread CPU train cap (~2.5 min wall), infer ≤ 60s"],
+          ["Standard Budget", "600s / task", "4-thread CPU train cap (~2.5 min wall), infer ≤ 120s CPU"],
           ["Scoring & Tie-Break", "0–100 avg", "Score desc → Max Params asc → Total CPU asc"]
         ],
         sec_lb: "Official Leaderboard",
@@ -826,7 +826,7 @@ python3 leetarch.py submit submissions/<your-id>/solution.py`,
 
     function getActiveEntries() {
       const filtered = activeMode ? allEntries.filter(e => (e.mode || "submit") === activeMode) : allEntries.slice();
-      const acSorted = filtered.filter(e => e.status === "AC").slice().sort((a, b) => {
+      const validSorted = filtered.filter(e => e.status !== "PLE" && e.status !== "CLE").slice().sort((a, b) => {
         const sd = Number(b.total_score ?? -1) - Number(a.total_score ?? -1);
         if (sd !== 0) return sd;
         const pd = Number(a.max_params_used ?? Infinity) - Number(b.max_params_used ?? Infinity);
@@ -834,7 +834,7 @@ python3 leetarch.py submit submissions/<your-id>/solution.py`,
         return Number(a.total_cpu_sec ?? Infinity) - Number(b.total_cpu_sec ?? Infinity);
       });
       const rankMap = new Map();
-      acSorted.forEach((e, idx) => rankMap.set(e, idx + 1));
+      validSorted.forEach((e, idx) => rankMap.set(e, idx + 1));
       return filtered.map(e => ({ entry: e, rank: rankMap.get(e) ?? null }));
     }
 
@@ -945,7 +945,7 @@ python3 leetarch.py submit submissions/<your-id>/solution.py`,
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
       const valid = getActiveEntries().filter(({ entry: e }) =>
-        e.status === "AC" &&
+        e.status !== "PLE" && e.status !== "CLE" &&
         typeof e[xAxis] === "number" && Number.isFinite(e[xAxis]) &&
         typeof e.total_score === "number" && Number.isFinite(e.total_score)
       );

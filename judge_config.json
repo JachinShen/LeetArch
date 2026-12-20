@@ -22,7 +22,7 @@
     "train_threads": 4,
     "train_cpu_sec_fast": 60,
     "train_cpu_sec_standard": 600,
-    "infer_cpu_sec": 60,
+    "infer_cpu_sec": 120,
     "max_rss_mb": 2048
   }
 }

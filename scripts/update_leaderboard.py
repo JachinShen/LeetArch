@@ -71,7 +71,7 @@ def main() -> int:
     entries.append(entry)
     entries.sort(
         key=lambda e: (
-            0 if e.get("status") == "AC" else 1,
+            1 if e.get("status") in ("PLE", "CLE") else 0,
             -float(e.get("total_score", 0.0)),
             int(e.get("max_params_used", 10**9)),
             float(e.get("total_cpu_sec", 10**9)),

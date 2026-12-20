@@ -55,7 +55,7 @@ python3 leetarch.py submit submissions/solution.py
 | Exported parameters | `<= 1,000,000` scalars (`<= 4 MiB`) | `PLE` |
 | Blind cipher / sandbox / dtype | Full-$S_{256}$ bijection, no `eval`/`re`/`json` in inference | `CLE` |
 | Training CPU time per problem | `600s` (`Standard`) / `60s` (`Fast`), 4 threads | `TLE` |
-| Inference CPU time per problem | `<= 60s` | `TLE` |
+| Inference CPU time per problem | `<= 120s` (4 threads, ~30s wall) | `TLE` |
 | Peak process RSS | `<= 2,048 MiB` | `MLE` |
 
 ## License
