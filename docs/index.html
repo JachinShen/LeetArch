@@ -29,7 +29,7 @@
       -webkit-font-smoothing: antialiased;
     }
     .page {
-      max-width: 1120px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 2rem 1.75rem 4.5rem;
     }
@@ -50,8 +50,8 @@
     /* Swiss Top Band */
     header.masthead {
       display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 1.5rem 2.5rem;
+      grid-template-columns: 176px 1fr;
+      gap: 1.5rem 2rem;
       align-items: end;
       border-top: 4px solid var(--ink);
       padding: 1.25rem 0 1.4rem;
@@ -122,8 +122,8 @@
     /* Swiss 2-Column Structural Bands */
     .band {
       display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 1.25rem 2.5rem;
+      grid-template-columns: 176px 1fr;
+      gap: 1.25rem 2rem;
       border-top: 1px solid var(--ink);
       padding: 1.5rem 0 2.1rem;
     }
@@ -206,22 +206,23 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
     th, td {
-      padding: 0.58rem 0.5rem;
+      padding: 0.56rem 0.36rem;
       border-bottom: 1px solid var(--rule);
       text-align: right;
       white-space: nowrap;
       background: var(--bg);
+      vertical-align: top;
     }
     thead th {
       border-top: 2px solid var(--ink);
       border-bottom: 1px solid var(--ink);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--muted);
       user-select: none;
     }
@@ -232,11 +233,10 @@
       text-underline-offset: 3px;
     }
     th.l, td.l { text-align: left; }
-    th.sticky, td.sticky {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      box-shadow: 1px 0 0 var(--rule);
+    td.model-cell {
+      white-space: normal;
+      min-width: 185px;
+      max-width: 250px;
     }
     tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
     tbody tr:hover td { background: var(--paper); }
@@ -244,9 +244,11 @@
     .m-name:hover { color: var(--red); }
     .m-sub {
       display: block;
-      font-size: 0.73rem;
+      font-size: 0.71rem;
+      line-height: 1.35;
       color: var(--muted);
       font-weight: 400;
+      margin-top: 0.12rem;
     }
     .rank-top { color: var(--red); font-weight: 700; }
     .st-ok { color: var(--ink); font-weight: 700; }
@@ -343,8 +345,8 @@
 
     footer {
       display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 1rem 2.5rem;
+      grid-template-columns: 176px 1fr;
+      gap: 1rem 2rem;
       border-top: 2px solid var(--ink);
       padding-top: 1rem;
       font-size: 0.78rem;
@@ -429,8 +431,8 @@
           <table>
             <thead>
               <tr>
-                <th class="l" style="width:32px;">#</th>
-                <th class="l sticky" data-sort="name" data-i18n="th_model"></th>
+                <th class="l" style="width:28px;">#</th>
+                <th class="l" data-sort="name" data-i18n="th_model"></th>
                 <th data-sort="total_score" class="sorted" data-i18n="th_score"></th>
                 <th data-sort="P01" data-prob="P01">P01</th>
                 <th data-sort="P02" data-prob="P02">P02</th>
@@ -589,8 +591,8 @@
         lg_dom: "被支配模型",
         th_model: "模型",
         th_score: "总分",
-        th_params: "最大参数量",
-        th_cpu: "CPU 总耗时",
+        th_params: "参数量",
+        th_cpu: "CPU",
         th_status: "状态",
         tbl_note: "AC 表示全部六题在限制内完成，TLE 表示个别题目超时记 0 分（其余有效题目照常计入总分）。官方名次（#）不随点击排序改变；悬停或点击 P01–P06 查看题名。",
         mode_std: "Standard · 600s/题",
@@ -649,8 +651,8 @@
         lg_dom: "Dominated",
         th_model: "Model",
         th_score: "Score",
-        th_params: "Max Params",
-        th_cpu: "Total CPU",
+        th_params: "Params",
+        th_cpu: "CPU",
         th_status: "Status",
         tbl_note: "AC means all 6 tasks finished within limits; TLE means individual timed-out tasks scored 0 while valid tasks still count. Official rank (#) stays fixed when sorting by other columns. Hover or click P01–P06 for task names.",
         mode_std: "Standard · 600s/task",
@@ -813,7 +815,7 @@
         const rkCls = rank === 1 ? "l mono rank-top" : "l mono";
         return `<tr>
           <td class="${rkCls}">${rank !== null ? String(rank).padStart(2, "0") : "—"}</td>
-          <td class="l sticky">${nm}<span class="m-sub">${sub}</span></td>
+          <td class="l model-cell">${nm}<span class="m-sub">${sub}</span></td>
           <td class="mono"><strong>${fmtScore(e.total_score)}</strong></td>
           ${cells}
           <td class="mono">${fmt(e.max_params_used)}</td>
@@ -847,19 +849,40 @@
       );
 
       const pW = W - padL - padR, pH = H - padT - padB;
-      const maxX = Math.max(isP ? 650000 : 100, ...valid.map(w => w.entry[xAxis])) * 1.12;
-      const maxY = Math.min(100, Math.max(10, ...valid.map(w => w.entry.total_score)) * 1.18);
-      const sx = v => padL + (v / maxX) * pW;
+      const xs = valid.map(w => w.entry[xAxis]);
+      const ys = valid.map(w => w.entry.total_score);
+
+      // Nice tight X-axis bounds so clustered points spread cleanly across the plot
+      let minX = 0, maxX = isP ? 1000000 : 3600;
+      if (xs.length > 0) {
+        const dMin = Math.min(...xs), dMax = Math.max(...xs);
+        const stepUnit = isP ? 10000 : 20;
+        const span = Math.max(dMax - dMin, isP ? 60000 : 80);
+        const padX = span * 0.28;
+        minX = Math.max(0, Math.floor((dMin - padX) / stepUnit) * stepUnit);
+        maxX = Math.ceil((dMax + padX) / stepUnit) * stepUnit;
+        if (isP) maxX = Math.min(1000000, Math.max(maxX, minX + 40000));
+        if (maxX <= minX) maxX = minX + stepUnit * 4;
+      }
+
+      // Nice Y-axis top bound (starts at 0, rounded to clean interval)
+      const rawTopY = Math.max(5, ...(ys.length ? ys : [10])) * 1.18;
+      const yStep = rawTopY <= 20 ? 5 : rawTopY <= 40 ? 10 : rawTopY <= 80 ? 20 : 25;
+      const maxY = Math.min(100, Math.ceil(rawTopY / yStep) * yStep);
+
+      const sx = v => padL + ((v - minX) / (maxX - minX)) * pW;
       const sy = v => padT + pH - (v / maxY) * pH;
 
       let out = "";
       for (let g = 0; g <= 4; g++) {
         const gy = padT + (pH * g) / 4;
         const gx = padL + (pW * g) / 4;
+        const yTick = (maxY * (4 - g)) / 4;
+        const xTick = minX + ((maxX - minX) * g) / 4;
         out += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#e6e6e6"/>`;
-        out += `<text x="${padL - 8}" y="${gy + 3.5}" text-anchor="end" font-size="${fsTick}" fill="#666" font-family="monospace">${((maxY * (4 - g)) / 4).toFixed(1)}</text>`;
+        out += `<text x="${padL - 8}" y="${gy + 3.5}" text-anchor="end" font-size="${fsTick}" fill="#666" font-family="monospace">${Number.isInteger(yTick) ? yTick : yTick.toFixed(1)}</text>`;
         out += `<line x1="${gx}" y1="${padT}" x2="${gx}" y2="${padT + pH}" stroke="#e6e6e6"/>`;
-        const xl = isP ? Math.round((maxX * g) / 4000) + "K" : ((maxX * g) / 4).toFixed(0) + "s";
+        const xl = isP ? (xTick >= 1000 ? Math.round(xTick / 1000) + "K" : Math.round(xTick)) : Math.round(xTick) + "s";
         out += `<text x="${gx}" y="${padT + pH + 17}" text-anchor="middle" font-size="${fsTick}" fill="#666" font-family="monospace">${xl}</text>`;
       }
       out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + pH}" stroke="#000" stroke-width="1.5"/>`;
