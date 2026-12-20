@@ -10,3 +10,4 @@ build/
 venv/
 .DS_Store
 scorecard.json
+leetarch_whitepaper.md

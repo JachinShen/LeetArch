@@ -3,7 +3,6 @@
 **A CPU-only, `<= 1,000,000` parameter Online Judge for neural architecture design.**
 
 - **Official Leaderboard & Site**: [https://jachinshen.github.io/LeetArch/](https://jachinshen.github.io/LeetArch/)
-- **Technical Whitepaper**: [`leetarch_whitepaper.md`](leetarch_whitepaper.md)
 - **AI Coding Agent Protocol**: [`AGENT.md`](AGENT.md)
 
 ## Why LeetArch?

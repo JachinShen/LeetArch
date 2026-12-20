@@ -467,7 +467,7 @@
       <p class="hero-sub" data-i18n="hero_p2"></p>
       <div class="hero-actions">
         <a class="btn" href="#participate" data-i18n="cta_join"></a>
-        <a class="btn outline" href="https://github.com/JachinShen/LeetArch/blob/main/leetarch_whitepaper.md" target="_blank" rel="noopener" data-i18n="cta_wp"></a>
+        <a class="btn outline" href="https://github.com/JachinShen/LeetArch" target="_blank" rel="noopener">GitHub</a>
         <a class="btn outline" href="https://github.com/JachinShen/LeetArch/blob/main/AGENT.md" target="_blank" rel="noopener">AGENT.md</a>
       </div>
 
@@ -618,7 +618,6 @@
         hero_p1: "大语言模型架构探索通常被高昂的 GPU 算力、海量语料噪声与词表捷径所掩盖，微弱的困惑度（Perplexity）差异也很难反映真实的算法泛化能力。LeetArch 把架构对比拉回到类似 LeetCode 的确定性判题闭环：在 100 万参数、4 MiB 权重（可完整常驻 CPU L2/L3 缓存）的硬红线下，直接比拼真实任务上的算法泛化与效率。",
         hero_p2: "所有提交均通过带外定界原始字节流交互（无外部分词器），在隔离无状态推理子进程与全 256 字节随机双射盲测（Full-S₂₅₆）下运行，彻底拦截规则脚本与硬编码作弊。官方榜单仅采信 GitHub Actions ubuntu-24.04 (4-vCPU) 统一环境跑出的可复现成绩。",
         cta_join: "提交你的架构 →",
-        cta_wp: "阅读技术白皮书",
         specs: [
           ["参数与权重红线", "≤ 1,000,000", "标量总数上限，权重 ≤ 4 MiB（PLE 拦截）"],
           ["统一官方硬件", "ubuntu-24.04", "GitHub Actions 4-vCPU (16 GB)，6 题并行矩阵评测"],
@@ -705,7 +704,6 @@ python3 leetarch.py submit submissions/<your-id>/solution.py`,
         hero_p1: "Sequence architecture research is usually gated by GPU clusters and noisy pretraining corpora, while tiny perplexity deltas rarely reflect algorithmic generalization. LeetArch provides a deterministic, LeetCode-style benchmark under a hard 1,000,000 parameter / 4 MiB weight cap (small enough to stay resident in CPU L2/L3 cache).",
         hero_p2: "All models operate on out-of-band framed raw bytes (no external tokenizer) inside an isolated stateless inference subprocess under a secret Full-S₂₅₆ bijective byte cipher that breaks hardcoded scripts. Official rankings accept only CI-verified runs on standardized GitHub Actions ubuntu-24.04 (4-vCPU) runners.",
         cta_join: "Submit Your Architecture →",
-        cta_wp: "Read Whitepaper",
         specs: [
           ["Parameter & Size Cap", "≤ 1,000,000", "Total scalars, ≤ 4 MiB weights (PLE enforced)"],
           ["Standardized Hardware", "ubuntu-24.04", "GitHub Actions 4-vCPU (16 GB), 6-way parallel matrix"],
