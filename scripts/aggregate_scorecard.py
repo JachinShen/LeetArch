@@ -4,15 +4,26 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
-import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
-from leetarch.scorer import format_summary_line, load_judge_config, sign_scorecard
+
+def _load_scorer():
+    """Load leetarch/scorer.py directly (pure stdlib, no numpy required in CI aggregator jobs)."""
+    spec = importlib.util.spec_from_file_location("leetarch_scorer_standalone", REPO_ROOT / "leetarch" / "scorer.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_scorer = _load_scorer()
+format_summary_line = _scorer.format_summary_line
+load_judge_config = _scorer.load_judge_config
+sign_scorecard = _scorer.sign_scorecard
 
 
 def build_markdown_comment(scorecard: dict, meta: dict | None = None) -> str:
