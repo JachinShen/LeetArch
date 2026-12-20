@@ -1,0 +1,8 @@
+{
+  "benchmark_name": "LeetArch",
+  "version": "1.0.0",
+  "max_params_limit": 1000000,
+  "runner_spec": "ubuntu-latest (2-vCPU)",
+  "updated_at": "",
+  "entries": []
+}

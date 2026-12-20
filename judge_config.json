@@ -19,9 +19,10 @@
     "max_distill_bare_samples": 2400
   },
   "limits": {
+    "train_threads": 2,
     "train_cpu_sec_fast": 45,
-    "train_cpu_sec_standard": 180,
-    "infer_cpu_sec": 20,
+    "train_cpu_sec_standard": 300,
+    "infer_cpu_sec": 30,
     "max_rss_mb": 2048
   }
 }

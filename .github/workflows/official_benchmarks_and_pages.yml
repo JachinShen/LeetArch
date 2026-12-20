@@ -1,0 +1,241 @@
+name: Official Benchmarks & GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "leaderboard/**"
+      - "submissions/**"
+  workflow_dispatch:
+    inputs:
+      run_baselines:
+        description: "Run all 4 official Transformer baselines in Standard mode on ubuntu-latest"
+        required: false
+        type: boolean
+        default: false
+      solution:
+        description: "Optional single solution path to benchmark & publish (e.g. submissions/foo/solution.py)"
+        required: false
+        default: ""
+      meta:
+        description: "Optional meta.json path for single solution"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-and-leaderboard"
+  cancel-in-progress: false
+
+jobs:
+  # 1. Run all 4 official baselines in parallel (4 models x 6 problems = 24 parallel jobs, ~4 min wall time!)
+  run-baselines:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_baselines == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        baseline_id:
+          - vanilla-transformer-2017
+          - gpt2-2019
+          - llama3-2024
+          - qwen3-gemma3-2025
+        problem: [P01, P02, P03, P04, P05, P06]
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "requirements-torch.txt"
+
+      - name: Install PyTorch CPU
+        run: pip install -r requirements-torch.txt
+
+      - name: Evaluate ${{ matrix.baseline_id }} on ${{ matrix.problem }} (Standard 300s)
+        run: |
+          SOL=$(python3 -c "import json; r=json.load(open('baselines/registry.json')); print(next(x['solution'] for x in r if x['id']=='${{ matrix.baseline_id }}'))")
+          mkdir -p "reports/${{ matrix.baseline_id }}"
+          python3 leetarch.py submit "$SOL" \
+            --problems "${{ matrix.problem }}" \
+            --seed 20261220 \
+            --problem-report-out "reports/${{ matrix.baseline_id }}/${{ matrix.problem }}.json"
+
+      - name: Upload baseline problem report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: base-${{ matrix.baseline_id }}-${{ matrix.problem }}
+          path: reports/${{ matrix.baseline_id }}/${{ matrix.problem }}.json
+
+  # 2. Optional single solution run (on manual dispatch or merged submission PR)
+  run-single:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.solution != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        problem: [P01, P02, P03, P04, P05, P06]
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "requirements-torch.txt"
+
+      - name: Install PyTorch CPU
+        run: pip install -r requirements-torch.txt
+
+      - name: Evaluate ${{ github.event.inputs.solution }} on ${{ matrix.problem }} (Standard)
+        run: |
+          mkdir -p reports/single
+          python3 leetarch.py submit "${{ github.event.inputs.solution }}" \
+            --problems "${{ matrix.problem }}" \
+            --seed 20261220 \
+            --problem-report-out "reports/single/${{ matrix.problem }}.json"
+
+      - name: Upload single problem report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: single-${{ matrix.problem }}
+          path: reports/single/${{ matrix.problem }}.json
+
+  # 3. Publish verified scores into leaderboard/leaderboard.json + docs/leaderboard.json
+  update-leaderboard:
+    needs: [run-baselines, run-single]
+    if: always() && (needs.run-baselines.result == 'success' || needs.run-single.result == 'success')
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download baseline reports
+        if: needs.run-baselines.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: base-*
+          path: downloaded_baselines
+
+      - name: Download single submission reports
+        if: needs.run-single.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          pattern: single-*
+          path: downloaded_single
+          merge-multiple: true
+
+      - name: Aggregate & update official leaderboard.json
+        run: |
+          if [ -d downloaded_baselines ]; then
+            python3 - <<'PY'
+          import json, subprocess, tempfile
+          from pathlib import Path
+
+          reg = json.loads(Path("baselines/registry.json").read_text(encoding="utf-8"))
+          Path("merged_meta").mkdir(exist_ok=True)
+          Path("merged_scorecards").mkdir(exist_ok=True)
+          for item in reg:
+              bid = item["id"]
+              rdir = Path("merged_reports") / bid
+              rdir.mkdir(parents=True, exist_ok=True)
+              for f in Path("downloaded_baselines").glob(f"base-{bid}-*/*.json"):
+                  (rdir / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
+              meta_file = Path("merged_meta") / f"{bid}.json"
+              meta_file.write_text(json.dumps(item, indent=2), encoding="utf-8")
+              sc_file = Path("merged_scorecards") / f"{bid}.json"
+              subprocess.run([
+                  "python3", "scripts/aggregate_scorecard.py",
+                  "--reports-dir", str(rdir),
+                  "--solution", item["solution"],
+                  "--meta", str(meta_file),
+                  "--mode", "submit",
+                  "--output", str(sc_file),
+              ], check=False)
+              if sc_file.exists():
+                  subprocess.run([
+                      "python3", "scripts/update_leaderboard.py",
+                      "--scorecard", str(sc_file),
+                      "--meta", str(meta_file),
+                      "--verified-ci",
+                      "--commit", "${{ github.sha }}",
+                  ], check=True)
+          PY
+          fi
+
+          if [ -d downloaded_single ]; then
+            META_ARG=""
+            if [ -n "${{ github.event.inputs.meta }}" ]; then
+              META_ARG="--meta ${{ github.event.inputs.meta }}"
+            fi
+            python3 scripts/aggregate_scorecard.py \
+              --reports-dir downloaded_single \
+              --solution "${{ github.event.inputs.solution }}" \
+              $META_ARG \
+              --mode submit \
+              --output single_scorecard.json
+            python3 scripts/update_leaderboard.py \
+              --scorecard single_scorecard.json \
+              $META_ARG \
+              --verified-ci \
+              --commit "${{ github.sha }}"
+          fi
+
+      - name: Commit updated official leaderboard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add leaderboard/leaderboard.json docs/leaderboard.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(leaderboard): publish CI-verified Standard scores"
+            git push
+          fi
+
+  # 4. Deploy standalone GitHub Pages site (docs/)
+  deploy-pages:
+    needs: [update-leaderboard]
+    if: always() && (needs.update-leaderboard.result == 'success' || needs.update-leaderboard.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Sync leaderboard snapshot into docs/
+        run: cp leaderboard/leaderboard.json docs/leaderboard.json
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

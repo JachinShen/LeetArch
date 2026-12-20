@@ -1,0 +1,9 @@
+{
+  "id": "example-llama3-550k",
+  "name": "My-Arch-Name",
+  "author": "your-github-handle",
+  "architecture": "Pre-LN · RMSNorm · RoPE · GQA · SwiGLU",
+  "framework": "PyTorch (CPU)",
+  "category": "community",
+  "description": "Short 1-line summary of what makes your architecture or training recipe distinct."
+}

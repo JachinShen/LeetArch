@@ -1,0 +1,42 @@
+[
+  {
+    "id": "vanilla-transformer-2017",
+    "name": "Vanilla Transformer (2017)",
+    "author": "LeetArch",
+    "category": "baseline",
+    "architecture": "Post-LN · LayerNorm · Sinusoidal PE · ReLU · MHA",
+    "framework": "PyTorch (CPU)",
+    "solution": "baselines/baseline_vanilla_tf.py",
+    "url": "https://github.com/JachinShen/LeetArch/blob/main/baselines/baseline_vanilla_tf.py"
+  },
+  {
+    "id": "gpt2-2019",
+    "name": "GPT-2 Style (2019)",
+    "author": "LeetArch",
+    "category": "baseline",
+    "architecture": "Pre-LN · LayerNorm · Learned Pos Emb · GELU · MHA",
+    "framework": "PyTorch (CPU)",
+    "solution": "baselines/baseline_gpt2.py",
+    "url": "https://github.com/JachinShen/LeetArch/blob/main/baselines/baseline_gpt2.py"
+  },
+  {
+    "id": "llama3-2024",
+    "name": "Llama-3 Style (2024)",
+    "author": "LeetArch",
+    "category": "baseline",
+    "architecture": "Pre-LN · RMSNorm · RoPE · GQA · SwiGLU",
+    "framework": "PyTorch (CPU)",
+    "solution": "baselines/baseline_llama3.py",
+    "url": "https://github.com/JachinShen/LeetArch/blob/main/baselines/baseline_llama3.py"
+  },
+  {
+    "id": "qwen3-gemma3-2025",
+    "name": "Qwen3 / Gemma-3 Style (2025)",
+    "author": "LeetArch",
+    "category": "baseline",
+    "architecture": "Pre-LN · RMSNorm · QK-Norm · SWA/Global · RoPE · GQA · SwiGLU",
+    "framework": "PyTorch (CPU)",
+    "solution": "baselines/baseline_modern_qknorm.py",
+    "url": "https://github.com/JachinShen/LeetArch/blob/main/baselines/baseline_modern_qknorm.py"
+  }
+]

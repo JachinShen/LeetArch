@@ -134,10 +134,11 @@ def _infer_worker(
     """Fresh stateless subprocess: reconstruct Solution solely from shared_memory weights and run inference."""
     out_handles = []
     try:
-        # Pin single-threaded BLAS for L2 cache residency & deterministic timing
-        os.environ["OMP_NUM_THREADS"] = "1"
-        os.environ["OPENBLAS_NUM_THREADS"] = "1"
-        os.environ["MKL_NUM_THREADS"] = "1"
+        # Pin BLAS threads consistently with standardized CI runner
+        threads = os.environ.get("OMP_NUM_THREADS", "2")
+        os.environ["OMP_NUM_THREADS"] = threads
+        os.environ["OPENBLAS_NUM_THREADS"] = threads
+        os.environ["MKL_NUM_THREADS"] = threads
 
         # Load solution class and numeric tensors BEFORE tightening builtins (so imports like numpy work)
         sol_cls = load_solution_class(solution_path)

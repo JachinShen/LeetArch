@@ -11,10 +11,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-# Pin single-threaded BLAS for L2 cache residency & deterministic CPU timing
-os.environ.setdefault("OMP_NUM_THREADS", "1")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
-os.environ.setdefault("MKL_NUM_THREADS", "1")
+# Default to 2 threads for standardized 2-vCPU CI runners unless overridden by caller
+os.environ.setdefault("OMP_NUM_THREADS", "2")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
+os.environ.setdefault("MKL_NUM_THREADS", "2")
 
 import numpy as np
 
@@ -302,6 +302,13 @@ def cmd_submit(args: argparse.Namespace) -> int:
         if rep["status"] in ("PLE", "CLE"):
             break
 
+    if args.problem_report_out and len(problems) == 1:
+        p_out = Path(args.problem_report_out)
+        p_out.parent.mkdir(parents=True, exist_ok=True)
+        p_out.write_text(json.dumps(reports[problems[0]], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Problem report written to {p_out}")
+        return 0 if reports[problems[0]]["status"] == "AC" else 1
+
     scorecard = sign_scorecard(
         problem_reports=reports,
         config=config,
@@ -339,6 +346,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sub.add_argument("--seed", type=int, default=None, help="Secret cipher seed base")
     p_sub.add_argument("--name", default=None, help="Display name for scorecard")
     p_sub.add_argument("--output", default="scorecard.json", help="Output scorecard JSON path")
+    p_sub.add_argument("--problem-report-out", default=None, help="Write single-problem JSON report for matrix CI")
     p_sub.add_argument("--check-cipher-iso", action="store_true", help="Compare against plaintext baseline for CLE detection")
     p_sub.set_defaults(func=cmd_submit)
 

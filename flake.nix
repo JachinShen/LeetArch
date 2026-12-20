@@ -16,20 +16,21 @@
           py = pkgs.python3.withPackages (ps: with ps; [
             numpy
             pytest
+            torch
           ]);
         in {
           default = pkgs.mkShell {
             packages = [ py ];
 
-            OMP_NUM_THREADS = "1";
-            OPENBLAS_NUM_THREADS = "1";
-            MKL_NUM_THREADS = "1";
+            OMP_NUM_THREADS = "2";
+            OPENBLAS_NUM_THREADS = "2";
+            MKL_NUM_THREADS = "2";
 
             shellHook = ''
               echo "LeetArch dev shell ready ($(python3 --version))"
               echo "  pytest tests/test_leetarch_oj.py -v"
               echo "  python3 leetarch.py audit submissions/solution.py"
-              echo "  python3 leetarch.py submit submissions/solution.py --fast"
+              echo "  python3 leetarch.py submit submissions/solution.py"
             '';
           };
         });
