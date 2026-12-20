@@ -22,9 +22,9 @@
           default = pkgs.mkShell {
             packages = [ py ];
 
-            OMP_NUM_THREADS = "2";
-            OPENBLAS_NUM_THREADS = "2";
-            MKL_NUM_THREADS = "2";
+            OMP_NUM_THREADS = "4";
+            OPENBLAS_NUM_THREADS = "4";
+            MKL_NUM_THREADS = "4";
 
             shellHook = ''
               echo "LeetArch dev shell ready ($(python3 --version))"

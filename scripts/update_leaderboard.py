@@ -16,7 +16,7 @@ def main() -> int:
     parser.add_argument("--leaderboard", default="leaderboard/leaderboard.json")
     parser.add_argument("--docs-copy", default="docs/leaderboard.json")
     parser.add_argument("--verified-ci", action="store_true", help="Mark as official GitHub Actions CI verified")
-    parser.add_argument("--runner", default="ubuntu-latest (2-vCPU)", help="Standardized runner label")
+    parser.add_argument("--runner", default="ubuntu-24.04 (4-vCPU)", help="Standardized runner label")
     parser.add_argument("--commit", default=None, help="Git commit SHA")
     parser.add_argument("--pr-url", default=None, help="Pull Request or source URL")
     args = parser.parse_args()

@@ -10,12 +10,17 @@ on:
   workflow_dispatch:
     inputs:
       run_baselines:
-        description: "Run all 4 official Transformer baselines in Standard mode on ubuntu-latest"
+        description: "Run all 4 official Transformer baselines in Standard mode (600s CPU, 4-vCPU)"
+        required: false
+        type: boolean
+        default: false
+      compare_runners:
+        description: "Benchmark ubuntu-24.04 (x64) vs ubuntu-24.04-arm (ARM64) on P01 fast"
         required: false
         type: boolean
         default: false
       solution:
-        description: "Optional single solution path to benchmark & publish (e.g. submissions/foo/solution.py)"
+        description: "Optional single solution path to benchmark & publish"
         required: false
         default: ""
       meta:
@@ -33,10 +38,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 1. Run all 4 official baselines in parallel (4 models x 6 problems = 24 parallel jobs, ~4 min wall time!)
+  # 0. Optional x64 vs ARM64 runner speed comparison
+  compare-runners:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.compare_runners == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    env:
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyTorch CPU
+        run: pip install -r requirements-torch.txt
+      - name: Benchmark ${{ matrix.runner }} on P01 (fast 60s CPU)
+        run: |
+          echo "=== CPU INFO (${{ matrix.runner }}) ==="
+          nproc
+          lscpu | grep -E "Architecture|Model name|CPU\(s\):|L1d|L2|L3" || true
+          python3 leetarch.py submit baselines/baseline_modern_qknorm.py \
+            --fast --problems P01 --seed 20261220 --problem-report-out p01_bench.json
+          cat p01_bench.json
+
+  # 1. Run all 4 official baselines in parallel on pinned ubuntu-24.04 (4-vCPU)
   run-baselines:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_baselines == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -47,9 +81,9 @@ jobs:
           - qwen3-gemma3-2025
         problem: [P01, P02, P03, P04, P05, P06]
     env:
-      OMP_NUM_THREADS: "2"
-      OPENBLAS_NUM_THREADS: "2"
-      MKL_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
 
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +97,7 @@ jobs:
       - name: Install PyTorch CPU
         run: pip install -r requirements-torch.txt
 
-      - name: Evaluate ${{ matrix.baseline_id }} on ${{ matrix.problem }} (Standard 300s)
+      - name: Evaluate ${{ matrix.baseline_id }} on ${{ matrix.problem }} (Standard 600s CPU / 4-vCPU)
         run: |
           SOL=$(python3 -c "import json; r=json.load(open('baselines/registry.json')); print(next(x['solution'] for x in r if x['id']=='${{ matrix.baseline_id }}'))")
           mkdir -p "reports/${{ matrix.baseline_id }}"
@@ -79,18 +113,18 @@ jobs:
           name: base-${{ matrix.baseline_id }}-${{ matrix.problem }}
           path: reports/${{ matrix.baseline_id }}/${{ matrix.problem }}.json
 
-  # 2. Optional single solution run (on manual dispatch or merged submission PR)
+  # 2. Optional single solution run on pinned ubuntu-24.04 (4-vCPU)
   run-single:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.solution != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         problem: [P01, P02, P03, P04, P05, P06]
     env:
-      OMP_NUM_THREADS: "2"
-      OPENBLAS_NUM_THREADS: "2"
-      MKL_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
 
     steps:
       - uses: actions/checkout@v4
@@ -123,7 +157,7 @@ jobs:
   update-leaderboard:
     needs: [run-baselines, run-single]
     if: always() && (needs.run-baselines.result != 'skipped' || needs.run-single.result != 'skipped')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -151,7 +185,7 @@ jobs:
         run: |
           if [ -d downloaded_baselines ]; then
             python3 - <<'PY'
-          import json, subprocess, tempfile
+          import json, subprocess
           from pathlib import Path
 
           reg = json.loads(Path("baselines/registry.json").read_text(encoding="utf-8"))
@@ -180,6 +214,7 @@ jobs:
                       "--scorecard", str(sc_file),
                       "--meta", str(meta_file),
                       "--verified-ci",
+                      "--runner", "ubuntu-24.04 (4-vCPU)",
                       "--commit", "${{ github.sha }}",
                   ], check=True)
           PY
@@ -200,6 +235,7 @@ jobs:
               --scorecard single_scorecard.json \
               $META_ARG \
               --verified-ci \
+              --runner "ubuntu-24.04 (4-vCPU)" \
               --commit "${{ github.sha }}"
           fi
 
@@ -209,7 +245,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add leaderboard/leaderboard.json docs/leaderboard.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(leaderboard): publish CI-verified Standard scores"
+            git commit -m "chore(leaderboard): publish CI-verified Standard scores (ubuntu-24.04 4-vCPU)"
             git push
           fi
 
@@ -217,7 +253,7 @@ jobs:
   deploy-pages:
     needs: [update-leaderboard]
     if: always() && (needs.update-leaderboard.result == 'success' || needs.update-leaderboard.result == 'skipped')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

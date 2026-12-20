@@ -17,15 +17,15 @@ permissions:
 
 jobs:
   preflight:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       solution: ${{ steps.detect.outputs.solution }}
       meta: ${{ steps.detect.outputs.meta }}
       seed: ${{ steps.detect.outputs.seed }}
     env:
-      OMP_NUM_THREADS: "2"
-      OPENBLAS_NUM_THREADS: "2"
-      MKL_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
 
     steps:
       - uses: actions/checkout@v4
@@ -81,15 +81,15 @@ jobs:
 
   evaluate:
     needs: preflight
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         problem: [P01, P02, P03, P04, P05, P06]
     env:
-      OMP_NUM_THREADS: "2"
-      OPENBLAS_NUM_THREADS: "2"
-      MKL_NUM_THREADS: "2"
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
 
     steps:
       - uses: actions/checkout@v4
@@ -121,7 +121,7 @@ jobs:
   scorecard:
     needs: [preflight, evaluate]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4

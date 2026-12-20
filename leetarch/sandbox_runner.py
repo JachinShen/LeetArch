@@ -134,8 +134,8 @@ def _infer_worker(
     """Fresh stateless subprocess: reconstruct Solution solely from shared_memory weights and run inference."""
     out_handles = []
     try:
-        # Pin BLAS threads consistently with standardized CI runner
-        threads = os.environ.get("OMP_NUM_THREADS", "2")
+        # Pin BLAS threads consistently with standardized 4-vCPU CI runner
+        threads = os.environ.get("OMP_NUM_THREADS", "4")
         os.environ["OMP_NUM_THREADS"] = threads
         os.environ["OPENBLAS_NUM_THREADS"] = threads
         os.environ["MKL_NUM_THREADS"] = threads

@@ -11,10 +11,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-# Default to 2 threads for standardized 2-vCPU CI runners unless overridden by caller
-os.environ.setdefault("OMP_NUM_THREADS", "2")
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
-os.environ.setdefault("MKL_NUM_THREADS", "2")
+# Default to 4 threads for standardized 4-vCPU ubuntu-24.04 CI runners unless overridden
+os.environ.setdefault("OMP_NUM_THREADS", "4")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
+os.environ.setdefault("MKL_NUM_THREADS", "4")
 
 import numpy as np
 

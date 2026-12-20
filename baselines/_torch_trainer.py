@@ -22,7 +22,7 @@ TOK_BOS = 258
 
 
 def configure_cpu_threads() -> None:
-    threads = max(1, int(os.environ.get("OMP_NUM_THREADS", "2")))
+    threads = max(1, int(os.environ.get("OMP_NUM_THREADS", "4")))
     try:
         torch.set_num_threads(threads)
     except Exception:
@@ -253,7 +253,7 @@ class TorchBaselineSolution(Solution):
             if packed is None:
                 continue
             inp, lbl = packed
-            if noisy_stream and len(replay_cache) < 256:
+            if len(replay_cache) < 512:
                 replay_cache.append((inp, lbl))
             self._train_step(model, opt, inp, lbl)
             step += 1

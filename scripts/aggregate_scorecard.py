@@ -37,7 +37,7 @@ def build_markdown_comment(scorecard: dict, meta: dict | None = None) -> str:
         f"- **Mode**: `{scorecard['mode']}` · **Status**: **`{scorecard['status']}`**",
         f"- **Total Score**: **`{scorecard['total_score']:.2f} / 100.00`**",
         f"- **Max Params**: `{scorecard['max_params_used']:,} / {scorecard['max_params_limit']:,}` ({100.0 * scorecard['max_params_used'] / scorecard['max_params_limit']:.1f}%)",
-        f"- **Total CPU Time**: `{scorecard['total_cpu_sec']:.2f}s` (standardized `ubuntu-latest` 2-vCPU)",
+        f"- **Total CPU Time**: `{scorecard['total_cpu_sec']:.2f}s` (standardized `ubuntu-24.04` 4-vCPU)",
         f"- **SHA-256**: `{scorecard['sha256']}`",
         "",
         "| Problem | Title | Status | Score | Params | Train CPU | Infer CPU |",
